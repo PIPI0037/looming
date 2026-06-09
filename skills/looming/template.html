@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Looming · Tension Map</title>
+<style>
+:root{--paper:#F3EFE6;--paper2:#EBE5D7;--ink:#211C15;--ink2:#5C5343;--line:#D2C9B7;
+--red:#B0492A;--green:#5E7A5A;--amber:#C08A24;--gapc:#A09880;--card:#FBF8F1}
+*{box-sizing:border-box;margin:0}
+body{background:var(--paper);color:var(--ink);font-family:Georgia,'Times New Roman',serif;
+line-height:1.55;padding:20px;max-width:960px;margin:0 auto}
+h1{font-size:22px;font-weight:500;margin-bottom:4px}
+.meta{font-size:13px;color:var(--ink2);margin-bottom:24px}
+h2{font-size:17px;font-weight:500;margin-bottom:14px}
+/* overview */
+.overview{margin-bottom:28px}
+.ov-container{position:relative}
+.ov-nodes{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;position:relative;z-index:1}
+.vnode{background:var(--card);border:1.5px solid var(--line);border-radius:10px;
+padding:12px 16px;min-width:150px;max-width:240px;flex:1 1 150px;text-align:center}
+.vnode .vid{font-size:11px;color:var(--ink2);letter-spacing:.06em}
+.vnode .vl{font-size:14px;font-weight:500;margin-top:2px}
+.vnode .vc{font-size:12px;color:var(--ink2);margin-top:2px}
+.ov-legend{display:flex;flex-wrap:wrap;gap:12px;margin-top:12px;font-size:12px;color:var(--ink2)}
+.ov-rels{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.ov-rel{font-size:13.5px;padding:8px 12px;background:var(--card);border-radius:8px;border:1px solid var(--line)}
+.ov-legend span{display:inline-flex;align-items:center;gap:5px}
+.ov-legend .lz{width:20px;height:0;display:inline-block}
+svg.edge-layer{position:absolute;top:0;left:0;pointer-events:none;z-index:0}
+/* viewpoint sections */
+.vp-section{margin-bottom:24px;border:1px solid var(--line);border-radius:14px;
+background:var(--paper2);padding:18px;overflow:visible}
+.vp-title{font-size:16px;font-weight:500;margin-bottom:2px}
+.vp-sub{font-size:13px;color:var(--ink2);margin-bottom:14px}
+.vp-container{position:relative}
+.vp-cards{display:flex;flex-wrap:wrap;gap:14px;position:relative;z-index:1}
+/* cards */
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;
+padding:11px 13px;cursor:default;transition:.2s;flex:1 1 200px;max-width:280px;min-width:180px}
+.card:hover{border-color:#bdb39c;box-shadow:0 4px 12px rgba(33,28,21,.08)}
+.card .cid{font-size:11px;color:var(--ink2);letter-spacing:.06em;margin-bottom:3px}
+.card .ct{font-size:14px;font-weight:500;line-height:1.35;margin-bottom:4px}
+.card .cs{font-size:12px;color:var(--ink2);margin-bottom:5px}
+.card .anc{font-size:11px;color:var(--green);background:#f1f5ee;border:1px dashed #c2d2bd;
+padding:2px 8px;border-radius:999px;display:inline-block;word-break:break-all}
+.card .extra{display:none;margin-top:8px;font-size:12px;color:var(--ink2);
+border-top:1px dashed var(--line);padding-top:6px}
+.card.open .extra{display:block}
+.card .badges{margin-top:7px;display:flex;flex-wrap:wrap;gap:4px}
+.badge{font-size:10.5px;padding:2px 7px;border-radius:999px;border:1px solid}
+.badge.r{color:var(--red);border-color:var(--red)}
+.badge.s{color:var(--green);border-color:var(--green)}
+.badge.m{color:var(--amber);border-color:var(--amber)}
+/* gaps */
+.gap{border:2px dashed var(--gapc);border-radius:10px;padding:11px 15px;margin-bottom:10px;
+color:var(--ink2);font-style:italic;font-size:14px}
+/* footer */
+.handback{margin-top:28px;padding-top:16px;border-top:2px solid var(--ink);font-size:20px;font-weight:500}
+.brand{font-size:12px;color:var(--ink2);margin-top:8px;letter-spacing:.04em}
+</style>
+</head>
+<body>
+
+<script>
+/*
+ * =============================================================
+ *  DATA — 模型只需要替换这一个对象。其余 HTML/CSS/JS 不要动。
+ *  Models: replace ONLY this DATA object. Do not modify anything else.
+ * =============================================================
+ */
+const DATA = {
+  focus: "森林的'意义'被谁、在哪一步重新定义？",
+  papers: 5,
+  viewpoints: [
+    {
+      id: "V1",
+      label: "森林 = 女性生计基础",
+      summary: "森林首先是女性日常劳作与生存依赖的场域",
+      claims: [
+        {id:"C1",claim:"森林作为女性的生计基础",evidence:"采集·薪柴·食物·手工原料",method:"民族志/口述史 · 南亚农村",anchor:"\"森林首先是女性日常劳作的场域\"",paper:"Shiva 2018"},
+        {id:"C5",claim:"田野记录:女性在新框架下失声",evidence:"个案田野笔记",method:"田野观察 · 1村落",anchor:"\"既不在规划席上也不在叙事里\"",paper:"Das 2022"}
+      ],
+      edges: [
+        {from:"C1",to:"C5",type:"supports",label:"同证:女性视角"}
+      ]
+    },
+    {
+      id: "V2",
+      label: "森林 = 可资本化的绿色资产",
+      summary: "政策、资本、学术三层将森林重新定义为城市生态资产与营销卖点",
+      claims: [
+        {id:"C2",claim:"森林=可规划的绿色景观",evidence:"生态城市规划文件",method:"政策文本分析 · 国家级",anchor:"\"林地表述为可配置的生态资产\"",paper:"Li 2020"},
+        {id:"C3",claim:"森林=碳叙事/宜居卖点",evidence:"城市营销话语",method:"话语分析 · 3个城市",anchor:"\"碳中和与宜居话语把森林重述为卖点\"",paper:"Chen 2021"},
+        {id:"C4",claim:"学术追认'绿色资产'框架",evidence:"近十年期刊计量",method:"文献计量 · 247篇",anchor:"\"鲜少回到生计主体的视角\"",paper:"Wang 2023"}
+      ],
+      edges: [
+        {from:"C2",to:"C3",type:"supports",label:"政策 → 资本"},
+        {from:"C3",to:"C4",type:"supports",label:"资本 → 学术"}
+      ]
+    }
+  ],
+  viewpoint_edges: [
+    {from:"V1",to:"V2",type:"refutes",label:"重定义:生计 → 资产"},
+    {from:"V1",to:"V2",type:"gap",label:"女性主体性被抹除的过程无人正面研究"}
+  ],
+  gaps: [
+    {text:"没有研究把'生计主体被抹除'当作正面研究对象",between:["V1","V2"]},
+    {text:"缺少纵向追踪:重定义发生的具体时间节点不明",within:"V2"}
+  ]
+};
+</script>
+
+<div id="app"></div>
+
+<script>
+(function(){
+  const D = DATA;
+  const typeColor = {refutes:'var(--red)',supports:'var(--green)',method:'var(--amber)',gap:'var(--gapc)'};
+  const typeGlyph = {refutes:'⚔',supports:'🔗',method:'⊃',gap:'⬚'};
+  const app = document.getElementById('app');
+  let html = '';
+
+  const totalClaims = D.viewpoints.reduce((s,v)=>s+v.claims.length,0);
+  html += `<h1>${D.focus}</h1>`;
+  html += `<div class="meta">${D.papers} 篇论文 · ${totalClaims} 条主张 · ${D.viewpoints.length} 个观点</div>`;
+
+  // === Overview ===
+  html += `<div class="overview"><h2>观点全景</h2>`;
+  html += `<div class="ov-container" id="ov-container">`;
+  html += `<div class="ov-nodes" id="ov-nodes">`;
+  D.viewpoints.forEach(v => {
+    html += `<div class="vnode" data-vid="${v.id}">`;
+    html += `<div class="vid">${v.id}</div><div class="vl">${v.label}</div>`;
+    html += `<div class="vc">${v.claims.length} 条主张</div></div>`;
+  });
+  html += `</div></div>`;
+  // Viewpoint relationships as HTML (not SVG text — avoids z-index issues)
+  if(D.viewpoint_edges && D.viewpoint_edges.length){
+    html += `<div class="ov-rels">`;
+    D.viewpoint_edges.forEach(ve => {
+      const colorHex = ve.type==='refutes'?'#B0492A':ve.type==='supports'?'#5E7A5A':
+                        ve.type==='method'?'#C08A24':'#A09880';
+      const glyph = typeGlyph[ve.type]||'·';
+      html += `<div class="ov-rel" style="border-left:3px solid ${colorHex}">`;
+      html += `<strong>${ve.from} ↔ ${ve.to}</strong> &nbsp;${glyph} ${ve.label||''}</div>`;
+    });
+    html += `</div>`;
+  }
+  // Legend
+  html += `<div class="ov-legend">`;
+  html += `<span><span class="lz" style="border-top:3px solid var(--red)"></span>反驳</span>`;
+  html += `<span><span class="lz" style="border-top:2px solid var(--green)"></span>支持</span>`;
+  html += `<span><span class="lz" style="border-top:2px solid var(--amber)"></span>方法/范围</span>`;
+  html += `<span><span class="lz" style="border-top:2px dashed var(--gapc)"></span>缺口</span>`;
+  html += `</div></div>`;
+
+  // === Per-viewpoint sections ===
+  D.viewpoints.forEach((v,vi) => {
+    html += `<div class="vp-section">`;
+    html += `<div class="vp-title">${v.id} · ${v.label}</div>`;
+    html += `<div class="vp-sub">${v.summary}</div>`;
+    html += `<div class="vp-container" id="vpc-${vi}">`;
+    html += `<div class="vp-cards" id="vpcards-${vi}">`;
+    v.claims.forEach(c => {
+      // Collect badges for this claim
+      const badges = (v.edges||[]).filter(e=>e.from===c.id||e.to===c.id).map(e=>{
+        const other = e.from===c.id?e.to:e.from;
+        const cls = e.type==='refutes'?'r':e.type==='supports'?'s':'m';
+        return `<span class="badge ${cls}">${typeGlyph[e.type]||'·'} ${other} ${e.label||''}</span>`;
+      });
+      html += `<div class="card" data-cid="${c.id}" onclick="this.classList.toggle('open')">`;
+      html += `<div class="cid">${c.id} · ${c.paper}</div>`;
+      html += `<div class="ct">${c.claim}</div>`;
+      html += `<div class="cs">${c.evidence}</div>`;
+      html += `<div class="anc">${c.anchor}</div>`;
+      if(badges.length) html += `<div class="badges">${badges.join('')}</div>`;
+      html += `<div class="extra"><strong>方法/范围:</strong> ${c.method}</div>`;
+      html += `</div>`;
+    });
+    html += `</div></div>`;
+    // Per-viewpoint gaps
+    const vGaps = (D.gaps||[]).filter(g => g.within === v.id);
+    vGaps.forEach(g => { html += `<div class="gap" style="margin-top:10px">⬚ ${g.text}</div>`; });
+    html += `</div>`;
+  });
+
+  // === Cross-viewpoint gaps ===
+  const crossGaps = (D.gaps||[]).filter(g => g.between);
+  if(crossGaps.length){
+    html += `<h2 style="margin-top:20px">⬚ 跨观点缺口</h2>`;
+    crossGaps.forEach(g => {
+      html += `<div class="gap">⬚ ${g.text}<br><span style="font-size:12px">介于 ${g.between.join(' 与 ')} 之间</span></div>`;
+    });
+  }
+
+  // Handback
+  html += `<div class="handback">文献在这里各执一词，在那里集体沉默。<br>哪条线是你的？</div>`;
+  html += `<div class="brand">Looming · Follow the thread</div>`;
+
+  app.innerHTML = html;
+
+  // === Draw SVG edges AFTER layout ===
+  function drawEdges(containerId, nodesSelector, edgesData, dataAttr){
+    const container = document.getElementById(containerId);
+    if(!container) return;
+    const nodes = container.querySelectorAll(nodesSelector);
+    if(!nodes.length) return;
+    const nodeMap = {};
+    nodes.forEach(n => {
+      const id = n.getAttribute(dataAttr);
+      const rect = n.getBoundingClientRect();
+      const pRect = container.getBoundingClientRect();
+      nodeMap[id] = {
+        cx: rect.left - pRect.left + rect.width/2,
+        cy: rect.top - pRect.top + rect.height/2,
+        bottom: rect.top - pRect.top + rect.height,
+        top: rect.top - pRect.top
+      };
+    });
+    const cRect = container.getBoundingClientRect();
+    const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
+    svg.setAttribute('class','edge-layer');
+    svg.style.width = container.scrollWidth+'px';
+    svg.style.height = container.scrollHeight+'px';
+    svg.setAttribute('viewBox',`0 0 ${container.scrollWidth} ${container.scrollHeight}`);
+
+    edgesData.forEach(e => {
+      const a = nodeMap[e.from], b = nodeMap[e.to];
+      if(!a||!b) return;
+      const color = e.type==='refutes'?'#B0492A':e.type==='supports'?'#5E7A5A':
+                    e.type==='method'?'#C08A24':'#A09880';
+      const sw = e.type==='refutes'?3:2;
+      const dash = (e.type==='gap'||e.type==='method')?'7,5':'';
+      const line = document.createElementNS('http://www.w3.org/2000/svg','line');
+      line.setAttribute('x1',a.cx); line.setAttribute('y1',a.cy);
+      line.setAttribute('x2',b.cx); line.setAttribute('y2',b.cy);
+      line.setAttribute('stroke',color);
+      line.setAttribute('stroke-width',sw);
+      line.setAttribute('stroke-linecap','round');
+      line.setAttribute('opacity','0.55');
+      if(dash) line.setAttribute('stroke-dasharray',dash);
+      svg.appendChild(line);
+    });
+    container.style.position = 'relative';
+    container.insertBefore(svg, container.firstChild);
+  }
+
+  requestAnimationFrame(()=>{
+    // Overview edges
+    drawEdges('ov-container', '.vnode', D.viewpoint_edges, 'data-vid');
+    // Per-viewpoint edges
+    D.viewpoints.forEach((v,vi) => {
+      drawEdges('vpc-'+vi, '.card', v.edges||[], 'data-cid');
+    });
+  });
+
+  // Redraw on resize
+  let resizeTimer;
+  window.addEventListener('resize',()=>{
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(()=>{
+      document.querySelectorAll('svg.edge-layer').forEach(s=>s.remove());
+      drawEdges('ov-container', '.vnode', D.viewpoint_edges, 'data-vid');
+      D.viewpoints.forEach((v,vi) => {
+        drawEdges('vpc-'+vi, '.card', v.edges||[], 'data-cid');
+      });
+    },200);
+  });
+})();
+</script>
+</body>
+</html>

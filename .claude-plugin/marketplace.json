@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
+  "name": "looming",
+  "owner": {
+    "name": "JANEEE",
+    "url": "https://github.com/PIPI0037"
+  },
+  "metadata": {
+    "description": "Looming — makes LLMs reliable at multi-paper analysis. Three rituals: verified anchors, exhaustive extraction, forced pairwise matrix.",
+    "version": "0.2.0"
+  },
+  "plugins": [
+    {
+      "name": "looming",
+      "source": "./",
+      "description": "Fix the three things LLMs get wrong in literature analysis: fabricated anchors, skipped papers, and lazy pairwise comparison. Extracts claims with verifiable quotes, maps tensions via a forced matrix, and refuses to write your conclusions for you.",
+      "version": "0.2.0",
+      "category": "research",
+      "tags": ["research", "literature-review", "academic", "writing", "synthesis", "multi-model"]
+    }
+  ]
+}

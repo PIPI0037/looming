@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin.json",
+  "name": "looming",
+  "description": "Fix the three things LLMs get wrong in literature analysis: fabricated anchors, skipped papers, and lazy pairwise comparison. An open research protocol that works with any model. Follow the thread.",
+  "version": "0.2.0",
+  "author": {
+    "name": "JANEEE"
+  },
+  "homepage": "https://github.com/PIPI0037/looming",
+  "license": "MIT"
+}
