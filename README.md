@@ -49,6 +49,8 @@ Output formats:
 - **③ Extract** → markdown tables (one per paper, scannable, verifiable)
 - **④ Map** → pairwise matrix (markdown) + a self-contained HTML tension map (visual, opens in any browser offline)
 
+<p align="center"><img src="assets/workflow.svg" alt="Looming workflow" width="600"/></p>
+
 ## What it refuses to do
 
 This is the whole point, so it's worth being blunt:
