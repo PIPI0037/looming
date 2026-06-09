@@ -60,6 +60,22 @@ This is the whole point, so it's worth being blunt:
 Other tools will happily do all three. Looming won't — because the argument is
 yours to find. The machine builds the loom; you weave the thread that's yours.
 
+## What the output looks like
+
+**Start a conversation — Looming asks for your research question, then finds papers:**
+
+<p align="center"><img src="assets/demo-workflow.png" alt="Looming workflow in Claude Code" width="640"/></p>
+
+**Claims clustered into viewpoints, conflicts and gaps surfaced:**
+
+<p align="center"><img src="assets/demo-overview.png" alt="Tension map overview" width="640"/></p>
+
+**Each viewpoint expands into claim cards with verified anchors and cross-viewpoint gaps:**
+
+<p align="center"><img src="assets/demo-detail.png" alt="Viewpoint detail and gaps" width="640"/></p>
+
+<sub>Real output from Claude Code with 4 papers, 18 claims, 4 viewpoints. The HTML tension map is generated from a fixed template — models fill JSON data, visual output is always consistent across providers.</sub>
+
 ## Install
 
 Looming is a plain-text protocol. Feed it to any LLM as instructions:
